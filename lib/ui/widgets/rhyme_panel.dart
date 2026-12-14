@@ -8,7 +8,10 @@ import '../../theme.dart';
 /// Wort-Suche (Reime, Synonyme …): Wort eingeben, Art aus [kinds] wählen, Ergebnisse nach Silben gruppiert.
 /// Ein Tipp auf ein Wort ruft [onPick] auf (Standard: in die Zwischenablage kopieren).
 class RhymePanel extends StatefulWidget {
-  const RhymePanel({super.key, this.initialWord = '', this.onPick, this.kinds = rhymeKinds});
+  const RhymePanel({super.key, this.initialWord = '', this.onPick, this.kinds = rhymeKinds, this.german = false});
+
+  /// Deutsche Wörter suchen (nur für den Hinweistext; die Suche selbst wählt [kinds]).
+  final bool german;
 
   final String initialWord;
   final Map<String, String> kinds;
@@ -47,7 +50,7 @@ class _RhymePanelState extends State<RhymePanel> {
   void _pick(String word) {
     if (widget.onPick != null) return widget.onPick!(word);
     Clipboard.setData(ClipboardData(text: word));
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('„$word“ ${t('kopiert')}')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('“$word” ${t('kopiert')}')));
   }
 
   @override
@@ -59,7 +62,7 @@ class _RhymePanelState extends State<RhymePanel> {
         textInputAction: TextInputAction.search,
         onSubmitted: (_) => _search(),
         decoration: inputDecoration(
-          t('Wort (Englisch)'),
+          t(widget.german ? 'Wort (Deutsch)' : 'Wort (Englisch)'),
           suffix: IconButton(tooltip: t('Suchen'), icon: const Icon(Icons.search), onPressed: _search),
         ),
       ),

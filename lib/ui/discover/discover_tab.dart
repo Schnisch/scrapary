@@ -33,10 +33,16 @@ class _DiscoverTabState extends State<DiscoverTab> {
     super.dispose();
   }
 
+  bool get _german => widget.state.writingLang == 'de';
+
   void _search() {
     if (_query.text.trim().isEmpty) return;
     FocusScope.of(context).unfocus();
-    final results = _mode == 'poems' ? searchPoems(_query.text) : searchLyrics(_query.text);
+    final results = switch (_mode) {
+      'poems' when _german => searchPoemsDe(_query.text),
+      'poems' => searchPoems(_query.text),
+      _ => searchLyrics(_query.text),
+    };
     results.ignore(); // Fehler zeigt der FutureBuilder; so gilt ein schneller Fehler (offline) nicht als unbehandelt
     setState(() {
       _results = results;
@@ -87,14 +93,27 @@ class _DiscoverTabState extends State<DiscoverTab> {
         if (_mode == 'poems')
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(t('Klassische, gemeinfreie Gedichte von PoetryDB.'), style: metaStyle),
+            child: Text(
+              t(
+                _german
+                    ? 'Gemeinfreie deutsche Gedichte von Wikisource.'
+                    : 'Klassische, gemeinfreie Gedichte von PoetryDB.',
+              ),
+              style: metaStyle,
+            ),
           ),
         TextField(
           controller: _query,
           textInputAction: TextInputAction.search,
           onSubmitted: (_) => _search(),
           decoration: inputDecoration(
-            t(_mode == 'poems' ? 'Titel oder Dichter (Englisch)' : 'Songtitel und/oder Künstler'),
+            t(
+              _mode != 'poems'
+                  ? 'Songtitel und/oder Künstler'
+                  : _german
+                  ? 'Titel, Dichter oder Stichwort'
+                  : 'Titel oder Dichter (Englisch)',
+            ),
             suffix: IconButton(tooltip: t('Suchen'), icon: const Icon(Icons.search), onPressed: _search),
           ),
         ),

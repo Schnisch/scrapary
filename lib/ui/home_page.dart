@@ -94,6 +94,48 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  void _language() => showDialog<void>(
+    context: context,
+    builder: (d) => SimpleDialog(
+      title: Text(t('Schreibsprache')),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Text(t('Gilt für Reime, Synonyme und die Silbenzahl.'), style: metaStyle),
+        ),
+        for (final (code, name) in [('en', 'Englisch'), ('de', 'Deutsch')])
+          SimpleDialogOption(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            onPressed: () {
+              widget.state.setWritingLang(code);
+              Navigator.pop(d);
+            },
+            child: Row(
+              children: [
+                Expanded(child: Text(t(name))),
+                if (widget.state.writingLang == code) const Icon(Icons.check, color: primary),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
+  void _credits() => showDialog<void>(
+    context: context,
+    builder: (d) => AlertDialog(
+      title: Text(t('Credits')),
+      content: SingleChildScrollView(child: Text(t(creditsText))),
+      actions: [
+        TextButton(
+          onPressed: () => showLicensePage(context: context, applicationName: 'Scrapary'),
+          child: Text(t('Lizenzen')),
+        ),
+        TextButton(onPressed: () => Navigator.pop(d), child: Text(t('OK'))),
+      ],
+    ),
+  );
+
   void _privacy() => showDialog<void>(
     context: context,
     builder: (d) => AlertDialog(
@@ -140,7 +182,9 @@ class _HomePageState extends State<HomePage> {
               itemBuilder: (_) => [
                 PopupMenuItem(value: _export, child: Text(t('Sicherung exportieren'))),
                 PopupMenuItem(value: _restore, child: Text(t('Sicherung wiederherstellen'))),
+                PopupMenuItem(value: _language, child: Text(t('Schreibsprache'))),
                 PopupMenuItem(value: _privacy, child: Text(t('Datenschutz'))),
+                PopupMenuItem(value: _credits, child: Text(t('Credits'))),
               ],
             ),
           ],
@@ -152,6 +196,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
+    final lang = state.writingLang;
+    final german = lang == 'de';
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // helle Statusleiste auf dem dunklen Kopf
       child: Scaffold(
@@ -177,11 +223,14 @@ class _HomePageState extends State<HomePage> {
                   LinesTab(state),
                   ListView(
                     padding: const EdgeInsets.all(16),
-                    children: const [RhymePanel(kinds: soundKinds)],
+                    // Schlüssel pro Sprache: beim Umschalten neu aufbauen, damit die gewählte Suchart passt.
+                    children: [RhymePanel(key: ValueKey('sound-$lang'), kinds: soundKindsFor(lang), german: german)],
                   ),
                   ListView(
                     padding: const EdgeInsets.all(16),
-                    children: const [RhymePanel(kinds: meaningKinds)],
+                    children: [
+                      RhymePanel(key: ValueKey('meaning-$lang'), kinds: meaningKindsFor(lang), german: german),
+                    ],
                   ),
                 ],
               ),

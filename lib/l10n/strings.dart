@@ -13,11 +13,27 @@ const privacyText =
     'Deine Gedichte, Zeilen, Kommentare und Tags bleiben nur auf diesem Handy. Es gibt kein Konto, '
     'keine Werbung und kein Tracking, und die App macht keine Cloud-Sicherung.\n\n'
     'Nur wenn du suchst, schickt die App deinen Suchbegriff an den jeweiligen Dienst: '
-    'PoetryDB (Gedichte), LRCLIB (Songtexte) oder Datamuse (Reime). Diese Dienste sehen dabei deine IP-Adresse. '
+    'PoetryDB (englische Gedichte), Wikisource (deutsche Gedichte), LRCLIB (Songtexte), '
+    'Datamuse (englische Reime und Synonyme) oder OpenThesaurus (deutsche Synonyme). '
+    'Deutsche Reime und Silben berechnet die App selbst, ohne Internet. '
+    'Diese Dienste sehen dabei deine IP-Adresse. '
     'Deine gespeicherten Texte werden nie gesendet.\n\n'
     'Die App sichert sich täglich automatisch in den versteckten Ordner „Documents/.scrapary“ auf diesem Handy '
     '(die letzten 14 Tage). Dieser Ordner bleibt auch nach dem Deinstallieren erhalten. '
     'Für einen Handywechsel exportiere eine Sicherung über das Menü.';
+
+const creditsText =
+    'Scrapary verwendet diese Dienste und Daten – danke!\n\n'
+    'PoetryDB (poetrydb.org): englische Gedichte.\n\n'
+    'Wikisource (de.wikisource.org): deutsche Gedichte, erfasst von den Wikisource-Mitwirkenden.\n\n'
+    'LRCLIB (lrclib.net): Songtexte.\n\n'
+    'Datamuse (datamuse.com): englische Reime und Synonyme.\n\n'
+    'OpenThesaurus (openthesaurus.de): deutsche Synonyme.\n\n'
+    'Deutsche Wortliste: FrequencyWords von Hermit Dave (github.com/hermitdave/FrequencyWords), '
+    'aus OpenSubtitles, Lizenz CC BY-SA 4.0. Gekürzt: nur Wörter, ohne Häufigkeitszahlen.\n\n'
+    'Deutsche Silbentrennung: Trennmuster der Deutschsprachigen Trennmustermannschaft '
+    '(github.com/hyphenation/tex-hyphen), MIT-Lizenz.\n\n'
+    'Die vollständigen Lizenztexte stehen unter „Lizenzen“.';
 
 const enStrings = {
   'Schreiben': 'Write',
@@ -74,6 +90,27 @@ const enStrings = {
   'Silbenzahl ausblenden': 'Hide syllable count',
   'Ähnliche Bedeutung': 'Similar meaning',
   'Wort (Englisch)': 'Word (English)',
+  'Wort (Deutsch)': 'Word (German)',
+  'Schreibsprache': 'Writing language',
+  'Gilt für Reime, Synonyme und die Silbenzahl.': 'Used for rhymes, synonyms and syllable counts.',
+  'Englisch': 'English',
+  'Deutsch': 'German',
+  'Gemeinfreie deutsche Gedichte von Wikisource.': 'Public-domain German poems from Wikisource.',
+  'Titel, Dichter oder Stichwort': 'Title, poet or keyword',
+  'Credits': 'Credits',
+  'Lizenzen': 'Licenses',
+  creditsText:
+      'Scrapary uses these services and data – thank you!\n\n'
+      'PoetryDB (poetrydb.org): English poems.\n\n'
+      'Wikisource (de.wikisource.org): German poems, transcribed by the Wikisource contributors.\n\n'
+      'LRCLIB (lrclib.net): song lyrics.\n\n'
+      'Datamuse (datamuse.com): English rhymes and synonyms.\n\n'
+      'OpenThesaurus (openthesaurus.de): German synonyms.\n\n'
+      'German word list: FrequencyWords by Hermit Dave (github.com/hermitdave/FrequencyWords), '
+      'from OpenSubtitles, license CC BY-SA 4.0. Shortened: words only, without frequency counts.\n\n'
+      'German hyphenation: patterns by the Deutschsprachige Trennmustermannschaft '
+      '(github.com/hyphenation/tex-hyphen), MIT License.\n\n'
+      'The full license texts are under “Licenses”.',
   'kopiert': 'copied',
   'Weitere': 'Other',
   'Silbe': 'syllable',
@@ -101,7 +138,10 @@ const enStrings = {
       'Your poems, lines, comments and tags stay on this phone only. There is no account, '
       'no ads and no tracking, and the app makes no cloud backup.\n\n'
       'Only when you search does the app send your search term to the service in question: '
-      'PoetryDB (poems), LRCLIB (lyrics) or Datamuse (rhymes). These services see your IP address. '
+      'PoetryDB (English poems), Wikisource (German poems), LRCLIB (lyrics), '
+      'Datamuse (English rhymes and synonyms) or OpenThesaurus (German synonyms). '
+      'German rhymes and syllables are worked out by the app itself, without internet. '
+      'These services see your IP address. '
       'Your saved texts are never sent.\n\n'
       'The app backs itself up daily to the hidden folder “Documents/.scrapary” on this phone '
       '(the last 14 days). This folder is kept even if you uninstall the app. '

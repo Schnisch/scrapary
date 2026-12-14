@@ -193,7 +193,8 @@ void main() {
       }
     }
     if (!enStrings.containsKey(privacyText)) missing.add('privacyText');
-    for (final v in rhymeKinds.values) {
+    if (!enStrings.containsKey(creditsText)) missing.add('creditsText');
+    for (final v in [...rhymeKinds.values, ...soundKindsDe.values, ...meaningKindsDe.values]) {
       if (!enStrings.containsKey(v)) missing.add(v);
     }
     expect(missing, isEmpty);
@@ -208,5 +209,71 @@ void main() {
     final again = AppState(store);
     await again.load();
     expect(again.showSyllables, isFalse);
+  });
+
+  test('parses German synonyms from OpenThesaurus', () {
+    final json = {
+      'synsets': [
+        {
+          'terms': [
+            {'term': 'Herz'},
+            {'term': 'Mitgefühl'},
+            {'term': 'alle Fäden laufen zusammen'},
+            {'term': 'Kardio...'},
+            {'term': 'Bindung (zu jemandem)'},
+            {'term': '(wie) ein Häufchen Elend'},
+          ],
+        },
+        {
+          'terms': [
+            {'term': 'Mitgefühl'},
+            {'term': 'Empathie'},
+          ],
+        },
+      ],
+    };
+    expect(parseOpenThesaurus(json, 'herz'), [
+      (word: 'Mitgefühl', syllables: 3),
+      (word: 'Bindung', syllables: 2),
+      (word: 'Empathie', syllables: 3),
+    ]);
+    expect(parseOpenThesaurus({'error': 'x'}, 'herz'), isEmpty);
+  });
+
+  test('writing language is remembered', () async {
+    final store = FakeStore();
+    final s = AppState(store);
+    await s.load();
+    expect(s.writingLang, 'en');
+    await s.setWritingLang('de');
+    final again = AppState(store);
+    await again.load();
+    expect(again.writingLang, 'de');
+  });
+
+  test('parses a German poem from Wikisource', () {
+    const page = """{{Textdaten
+|AUTOR=[[Joseph von Eichendorff]]
+|TITEL=Mondnacht
+|BEARBEITUNGSSTAND=fertig
+}}
+
+<poem>
+{{Seite|604||Mondnacht (Eichendorff) 1.jpg}} '''Mondnacht.'''
+
+Es war, als hätt’ der Himmel
+Die Erde still geküßt,
+
+{{Zeile|5}} Die Luft ging durch die Felder,
+Die Aehren wogten sacht,
+</poem>
+
+[[Kategorie:Gedicht]]""";
+    expect(parseWikisourcePoem('Mondnacht', page), (
+      title: 'Mondnacht',
+      author: 'Joseph von Eichendorff',
+      text: 'Es war, als hätt’ der Himmel\nDie Erde still geküßt,\n\nDie Luft ging durch die Felder,\nDie Aehren wogten sacht,',
+    ));
+    expect(parseWikisourcePoem('Gedichte (Heine)', '{{Textdaten\n|TITEL=Gedichte\n}}\n* [[Ein Gedicht]]'), isNull);
   });
 }

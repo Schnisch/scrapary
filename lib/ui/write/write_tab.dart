@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/models.dart';
+import '../../data/online.dart';
 import '../../data/syllables.dart';
 import '../../l10n/strings.dart';
 import '../../state/app_state.dart';
@@ -64,7 +65,9 @@ const _bodyPadding = 12.0;
 /// Silbenzahl rechts neben jeder Zeile. Misst, wie hoch jede Zeile umgebrochen wird,
 /// damit die Zahl auf Höhe ihrer Zeile bleibt.
 class _SyllableGutter extends StatelessWidget {
-  const _SyllableGutter(this.text, this.textWidth);
+  const _SyllableGutter(this.text, this.textWidth, {required this.german});
+
+  final bool german;
 
   final String text;
   final double textWidth;
@@ -102,7 +105,7 @@ class _SyllableGutter extends StatelessWidget {
                   child: SizedBox(
                     height: lineHeight,
                     child: Center(
-                      child: switch (lineSyllables(line)) {
+                      child: switch (lineSyllables(line, german: german)) {
                         0 => null,
                         final n => Text(
                           '$n',
@@ -189,7 +192,12 @@ class _PoemEditorState extends State<PoemEditor> {
     builder: (sheet) => Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.viewInsetsOf(sheet).bottom),
       child: SingleChildScrollView(
-        child: RhymePanel(initialWord: _wordBeforeCursor(), onPick: _insert),
+        child: RhymePanel(
+          initialWord: _wordBeforeCursor(),
+          onPick: _insert,
+          kinds: wordKindsFor(widget.state.writingLang),
+          german: widget.state.writingLang == 'de',
+        ),
       ),
     ),
   );
@@ -293,7 +301,7 @@ class _PoemEditorState extends State<PoemEditor> {
                   ListenableBuilder(
                     listenable: Listenable.merge([_body, widget.state]),
                     builder: (context, _) => widget.state.showSyllables
-                        ? _SyllableGutter(_body.text, textWidth)
+                        ? _SyllableGutter(_body.text, textWidth, german: widget.state.writingLang == 'de')
                         : const SizedBox(width: _gutterWidth),
                   ),
                 ],

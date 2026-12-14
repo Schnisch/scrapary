@@ -4,6 +4,8 @@
 /// bei Bedarf ein Aussprache-Wörterbuch (CMU, ~3 MB) einbauen.
 library;
 
+import 'german.dart';
+
 const _exceptions = {
   'poem': 2,
   'poems': 2,
@@ -66,6 +68,39 @@ int countSyllables(String word) {
   return n < 1 ? 1 : n;
 }
 
+// -ie nach unbetonter Silbe wird i-e gesprochen; die Silbentrennung trennt das einzelne e nicht ab.
+const _deExceptions = {
+  'familie': 4,
+  'linie': 3,
+  'lilie': 3,
+  'serie': 3,
+  'studie': 3,
+  'arie': 3,
+  'aktie': 3,
+  'grazie': 3,
+  'kastanie': 4,
+  'komödie': 4,
+  'tragödie': 4,
+  'historie': 4,
+  'petersilie': 5,
+  'akazie': 4,
+  'pinie': 3,
+};
+
+/// Silben eines deutschen Worts: Silbentrennung (wie in Textverarbeitungen), dann Silbenkerne je Teil zählen,
+/// denn die Trennung lässt einzelne Vokale stehen (Thea-ter, Oze-an).
+int countSyllablesDe(String word) {
+  final w = word.toLowerCase().replaceAll(RegExp('[^a-zäöüß]'), '').replaceFirst(RegExp('^y(?=[aeiou])'), '');
+  if (w.isEmpty) return 0;
+  if (_deExceptions[w.replaceFirst(RegExp(r'n$'), '')] case final n?) return n; // auch Familien, Linien
+  final parts = germanHyphenator?.parts(w) ?? [w];
+  var n = parts.fold(0, (sum, p) => sum + vowelNuclei(p).length);
+  if (parts.last.length > 3 && parts.last.endsWith('ien')) n++; // Me-lo-dien: i-en
+  return n < 1 ? 1 : n;
+}
+
+final _wordPattern = RegExp(r"[A-Za-zÄÖÜäöüß'’]+");
+
 /// Silben einer Verszeile; 0 für leere Zeilen.
-int lineSyllables(String line) =>
-    RegExp(r"[A-Za-z'’]+").allMatches(line).fold(0, (sum, m) => sum + countSyllables(m[0]!));
+int lineSyllables(String line, {bool german = false}) =>
+    _wordPattern.allMatches(line).fold(0, (sum, m) => sum + (german ? countSyllablesDe(m[0]!) : countSyllables(m[0]!)));

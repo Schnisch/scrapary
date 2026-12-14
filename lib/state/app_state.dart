@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../data/backup.dart';
+import '../data/german.dart';
 import '../data/models.dart';
 import '../data/store.dart';
 import '../services/auto_backup.dart';
@@ -20,6 +21,9 @@ class AppState extends ChangeNotifier {
   /// Silbenzahl im Editor anzeigen (wird gespeichert).
   bool showSyllables = true;
 
+  /// Sprache der Gedichte ('en' oder 'de'): bestimmt Reime, Synonyme und Silbenzählung. Die Oberfläche bleibt englisch.
+  String writingLang = 'en';
+
   /// Fehlermeldung für den Banner; [retry] wiederholt die fehlgeschlagene Aktion.
   String? error;
   Future<void> Function()? retry;
@@ -28,7 +32,9 @@ class AppState extends ChangeNotifier {
     poems = await _store.loadPoems();
     lines = await _store.loadLines();
     showSyllables = await _store.loadSetting('showSyllables') != 'false';
+    writingLang = await _store.loadSetting('writingLang') == 'de' ? 'de' : 'en';
     loaded = true;
+    _loadGerman();
   });
 
   /// Automatische Sicherung (beim Start und wenn die App in den Hintergrund geht).
@@ -46,6 +52,19 @@ class AppState extends ChangeNotifier {
     showSyllables = !showSyllables;
     notifyListeners(); // sofort umschalten, auch wenn das Speichern noch läuft
     return _run(() => _store.saveSetting('showSyllables', '$showSyllables'));
+  }
+
+  Future<void> setWritingLang(String lang) {
+    writingLang = lang;
+    notifyListeners();
+    _loadGerman();
+    return _run(() => _store.saveSetting('writingLang', lang));
+  }
+
+  // Wortliste und Silbentrennung nur laden, wenn deutsch geschrieben wird; danach Silbenzahlen neu zeichnen.
+  // Fehler hier sind egal: die Reimsuche lädt selbst noch einmal und zeigt dann ihren Fehler.
+  void _loadGerman() {
+    if (writingLang == 'de') loadGermanData().then((_) => notifyListeners(), onError: (_) {});
   }
 
   /// Alle Tags, häufigste zuerst.
