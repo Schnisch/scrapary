@@ -13,6 +13,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.search));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.textContaining('Verbindung'), findsOneWidget);
+    expect(find.textContaining('connection'), findsOneWidget);
   });
 }

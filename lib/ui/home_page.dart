@@ -49,7 +49,7 @@ class _HomePageState extends State<HomePage> {
     try {
       final now = DateTime.now();
       await FilePicker.saveFile(
-        fileName: 'scrapary-sicherung-${now.year}-${now.month}-${now.day}.json',
+        fileName: 'scrapary-backup-${now.year}-${now.month}-${now.day}.json',
         bytes: utf8.encode(exportBackup(s.poems, s.lines, now: now)),
         mimeType: 'application/json',
         dialogTitle: t('Sicherung exportieren'),

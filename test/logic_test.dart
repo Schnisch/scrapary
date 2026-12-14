@@ -180,10 +180,19 @@ void main() {
   test('every t() text has an English translation', () {
     final missing = <String>{};
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
-      for (final m in RegExp(r"\bt\('([^']+)'\)").allMatches(f.readAsStringSync())) {
-        if (!enStrings.containsKey(m.group(1))) missing.add(m.group(1)!);
+      final src = f.readAsStringSync();
+      // Jeder Text in t(…), auch in Bedingungen wie t(n == 1 ? 'Silbe' : 'Silben'),
+      // und Fehlermeldungen, die erst beim Anzeigen durch t() laufen.
+      final calls = RegExp(r"\bt\(((?:[^()']|'[^']*'|\([^()]*\))*)\)").allMatches(src).map((m) => m[1]!);
+      final errors = RegExp(r"(?:FormatException\(|error = )('[^']*')").allMatches(src).map((m) => m[1]!);
+      for (final part in [...calls, ...errors]) {
+        // Vergleiche wie _mode == 'poems' sind keine Texte.
+        for (final lit in RegExp(r"'([^'$]+)'").allMatches(part.replaceAll(RegExp(r"[=!]=\s*'[^']*'"), ''))) {
+          if (!enStrings.containsKey(lit[1])) missing.add(lit[1]!);
+        }
       }
     }
+    if (!enStrings.containsKey(privacyText)) missing.add('privacyText');
     for (final v in rhymeKinds.values) {
       if (!enStrings.containsKey(v)) missing.add(v);
     }

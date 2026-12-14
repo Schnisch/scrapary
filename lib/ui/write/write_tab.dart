@@ -7,6 +7,7 @@ import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../widgets/cards.dart';
 import '../widgets/rhyme_panel.dart';
+import '../widgets/saved_lines_panel.dart';
 
 /// Liste der eigenen Gedichte.
 class WriteTab extends StatelessWidget {
@@ -193,6 +194,30 @@ class _PoemEditorState extends State<PoemEditor> {
     ),
   );
 
+  /// Zitat als eigene Zeile(n) an der Cursorposition einfügen.
+  void _insertLine(String text) {
+    final sel = _body.selection.isValid ? _body.selection : TextSelection.collapsed(offset: _body.text.length);
+    final before = _body.text.substring(0, sel.start);
+    final insert = before.isEmpty || before.endsWith('\n') ? text : '\n$text';
+    _body.value = TextEditingValue(
+      text: _body.text.replaceRange(sel.start, sel.end, insert),
+      selection: TextSelection.collapsed(offset: sel.start + insert.length),
+    );
+    Navigator.pop(context);
+  }
+
+  void _savedLines() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.75,
+      maxChildSize: 1,
+      builder: (_, scroll) => SavedLinesPanel(lines: widget.state.lines, onInsert: _insertLine, scroll: scroll),
+    ),
+  );
+
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -228,6 +253,7 @@ class _PoemEditorState extends State<PoemEditor> {
               onPressed: widget.state.toggleSyllables,
             ),
           ),
+          IconButton(tooltip: t('Gespeicherte Zeilen'), icon: const Icon(Icons.format_quote), onPressed: _savedLines),
           IconButton(tooltip: t('Reime finden'), icon: const Icon(Icons.music_note_outlined), onPressed: _rhymes),
           if (widget.poem.id != null)
             IconButton(tooltip: t('Löschen'), icon: const Icon(Icons.delete_outline), onPressed: _delete),

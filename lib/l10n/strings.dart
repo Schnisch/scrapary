@@ -1,7 +1,7 @@
 // shortcut: einfache Map statt gen-l10n/ARB; reicht für 2 Sprachen, bei mehr Sprachen auf flutter gen-l10n umstellen.
 
-/// Aktuelle Sprache: 'de' oder 'en' (aus der Gerätesprache, siehe main.dart).
-String lang = 'de';
+/// Aktuelle Sprache. Die App ist englisch; die deutschen Texte bleiben als Schlüssel für einen möglichen Deutsch-Modus.
+String lang = 'en';
 
 /// Übersetzt einen deutschen Text.
 String t(String de) => lang == 'en' ? (enStrings[de] ?? de) : de;
@@ -68,6 +68,8 @@ const enStrings = {
   'Fast-Reime': 'Near rhymes',
   'Klingt ähnlich': 'Sounds like',
   'Synonyme': 'Synonyms',
+  'Gespeicherte Zeilen': 'Saved lines',
+  'Ins Gedicht einfügen': 'Insert into poem',
   'Silbenzahl anzeigen': 'Show syllable count',
   'Silbenzahl ausblenden': 'Hide syllable count',
   'Ähnliche Bedeutung': 'Similar meaning',
